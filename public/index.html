@@ -789,11 +789,11 @@ const n=new Date(),d=n.getUTCFullYear()*10000+(n.getUTCMonth()+1)*100+n.getUTCDa
 const o={d,s:increment(1),[srcOf()]:increment(1),[/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'dm':'dd']:increment(1)};if(nd)o.u=increment(1);
 setDoc(doc(db,'vstats',String(d)),o,{merge:true}).catch(()=>{})}catch{}}
 trackVisit();
-let MKO={},MKJ=[],MKSME=null,KMS={},KMJ=[],KMO=[];
+let MKCODE='',MKO={},MKJ=[],MKSME=null,KMS={},KMJ=[],KMO=[];
 const cmo=x=>Math.round((+x.total||0)*(+x.pct||0))/100,mDone=x=>x.status=='done'&&!x.void,mDue=x=>mDone(x)&&!x.paid;
 const sumC=(a,f)=>{const m={};a.forEach(x=>{const k=x.cc||'EG';m[k]=(m[k]||0)+f(x)});const r=Object.entries(m).filter(([,v])=>v>0).map(([k,v])=>nf(Math.round(v*100)/100)+' '+CU(k));return r.join(' · ')||'0'};
-async function mkAttr(mid){try{if(!U)return null;const o=JSON.parse(localStorage.zmk||'null');if(!o||o.m!=mid||o.mk==U.uid||Date.now()-o.t>60*864e5)return null;const s=await getDoc(doc(db,'mkstores',mid));if(!s.exists()||!s.data().active)return null;return{mk:o.mk,mid,pct:+s.data().pct}}catch{return null}}
-try{const q=new URLSearchParams(location.search),a=q.get('mk'),b=q.get('m'),ok=v=>/^[A-Za-z0-9]{20,40}$/.test(v||'');if(ok(a)&&ok(b))localStorage.zmk=JSON.stringify({mk:a,m:b,t:Date.now()})}catch{}
+async function mkAttr(mid){try{if(!U)return null;const o=JSON.parse(localStorage.zmk||'null');if(!o||Date.now()-o.t>60*864e5||(o.m&&o.m!=mid))return null;let mk=o.mk;if(!mk&&o.c){const c=await getDoc(doc(db,'codes',o.c));mk=c.exists()?c.data().uid:''}if(!mk||mk==U.uid)return null;const s=await getDoc(doc(db,'mkstores',mid));if(!s.exists()||!s.data().active)return null;return{mk,mid,pct:+s.data().pct}}catch{return null}}
+try{const q=new URLSearchParams(location.search),a=q.get('mk'),b=q.get('m');if(/^[A-Z0-9]{6}$/.test(a||''))localStorage.zmk=JSON.stringify({c:a,t:Date.now()});else if(/^[A-Za-z0-9]{20,40}$/.test(a||'')&&/^[A-Za-z0-9]{20,40}$/.test(b||''))localStorage.zmk=JSON.stringify({mk:a,m:b,t:Date.now()})}catch{}
 async function loadMk(){if(!U||!M)return;try{const s=await getDoc(doc(db,'mkstores',U.uid));MKSME=s.exists()&&s.data().active?s.data():null;$('#mkd').hidden=!MKSME;if(!MKSME){MKO={};MKJ=[];return}
 const[j,o]=await Promise.all([getDocs(query(collection(db,'mkjoin'),where('mid','==',U.uid))),getDocs(query(collection(db,'mkorders'),where('mid','==',U.uid)))]);
 MKJ=j.docs.map(d=>({id:d.id,...d.data()}));MKO={};o.docs.forEach(d=>{MKO[d.id]={id:d.id,...d.data()}});renderMk();renderOB()}catch{}}
@@ -804,7 +804,7 @@ b.innerHTML=`<p class="m" style="margin:0 0 8px">عمولة المسوّقين �
 $('#mkb').addEventListener('click',async e=>{const b=e.target.closest('[data-mk]');if(!b)return;const id=b.dataset.id;
 if(b.dataset.mk=='pay'){const x=MKO[id];if(!x)return;const j=MKJ.find(j=>j.mk==x.mk)||{};if(!await yes('هل دفعت '+nf(cmo(x))+' '+CU(x.cc)+' إلى '+(j.name||'المسوّق')+'؟',{ok:'تم الدفع'}))return;try{await updateDoc(doc(db,'mkorders',id),{paid:true});x.paid=true;renderMk();toast('تم تسجيل الدفع')}catch{toast('تعذر التحديث')}}
 if(b.dataset.mk=='blk'){const j=MKJ.find(j=>j.id==id);if(!j)return;const st=j.status=='blocked'?'active':'blocked';try{await updateDoc(doc(db,'mkjoin',id),{status:st});j.status=st;renderMk()}catch{toast('تعذر التحديث')}}});
-const mkTxt=(p,u)=>{const d=String(p.d||'').trim(),L=['🫒 '+p.n];if(d)L.push(d.length>160?d.slice(0,157)+'…':d);const sp=[p.o,p.a?'حموضة '+p.a+'%':'',p.l?p.l+' لتر':''].filter(Boolean).join(' · ');if(sp)L.push('📍 '+sp);L.push('💰 السعر: '+p.p+' '+CU(p.cc),'','🛒 اطلب من هنا:',u);return L.join('\n')};
+const mkTxt=(p,u)=>{const d=String(p.d||'').trim(),L=['🫒 '+p.n];if(d)L.push(d);const sp=[p.o,p.a?'حموضة '+p.a+'%':'',p.l?p.l+' لتر':''].filter(Boolean).join(' · ');if(sp)L.push('📍 '+sp);L.push('💰 السعر: '+p.p+' '+CU(p.cc),'','🛒 اطلب من هنا:',u);return L.join('\n')};
 async function cpTxt(t){try{await navigator.clipboard.writeText(t);toast('تم نسخ النص مع رابطك')}catch{try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('تم نسخ النص مع رابطك')}catch{inp('انسخ النص:',{value:t,ok:'تمام',single:1})}}}
 const imgExt=b=>((b.type||'image/jpeg').split('/')[1]||'jpg').replace('jpeg','jpg').replace(/[^a-z0-9]/gi,'');
 async function dlImg(url,name){try{const r=await fetch(url,{mode:'cors'});if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(name||'zaytouna')+'.'+imgExt(b);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('تم تنزيل الصورة')}catch{window.open(url,'_blank','noopener');toast('اضغط مطوّلاً على الصورة واحفظها')}}
@@ -815,18 +815,18 @@ await cpTxt(t)}
 async function mkHtml(mk){let st=[],jn={},mo=[];
 try{const[a,b,c]=await Promise.all([getDocs(collection(db,'mkstores')),getDocs(query(collection(db,'mkjoin'),where('mk','==',U.uid))),getDocs(query(collection(db,'mkorders'),where('mk','==',U.uid)))]);
 st=a.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.active);b.docs.forEach(d=>{jn[d.data().mid]=d.data()});mo=c.docs.map(d=>({id:d.id,...d.data()})).sort(newest)}catch{return''}
-const base=location.origin+location.pathname,nm=id=>(st.find(s=>s.id==id)||{}).name||'متجر',ok=!!(mk.pm&&mk.pt);
+MKCODE=mk.code||'';const base=location.origin+location.pathname,nm=id=>(st.find(s=>s.id==id)||{}).name||'متجر',ok=!!(mk.pm&&mk.pt),mkq=MKCODE?'mk='+MKCODE:'mk='+U.uid;
 const kp='<div class="kpi k3" style="grid-template-columns:repeat(2,1fr)">'+sK('عمولات مستحقة (مؤكدة)',sumC(mo.filter(mDue),cmo))+sK('عمولات مدفوعة',sumC(mo.filter(x=>mDone(x)&&x.paid),cmo))+sK('بانتظار اكتمال الطلب',sumC(mo.filter(x=>!mDone(x)&&x.status!='cancelled'&&!x.void),cmo))+sK('طلبات منسوبة لك',nf(mo.length))+'</div>';
 const sl=st.length?st.map(s=>{const j=jn[s.id];let body;
 if(j&&j.status=='blocked')body='<p class="m" style="margin:6px 0 0">تم إيقافك من تسويق هذا المتجر.</p>';
 else if(!j)body=`<button class="btn" data-mk="join" data-m="${esc(s.id)}"${ok?'':' disabled'}>ابدأ تسويق هذا المتجر</button>${ok?'':'<p class="m" style="margin:6px 0 0">أكمل بيانات التحويل أولاً.</p>'}`;
-else{const ps=P.filter(p=>p.mid==s.id),lk=base+'?mk='+U.uid+'&m='+s.id;
+else{const ps=P.filter(p=>p.mid==s.id),lk=base+'?'+mkq;
 body=`<div class="cta"><button class="btn" data-mk="cp" data-u="${esc(lk)}">نسخ رابط المتجر</button></div><details class="plx" open><summary>منتجات المتجر <span class="m">${ps.length}</span></summary><div class="plp">${ps.map(p=>`<div class="mpc"><div class="mpt">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'<div class="mpi">🫒</div>'}<div class="i"><b>${esc(p.n)}</b><span class="m">${p.p} ${CU(p.cc)}${p.o?' · '+esc(p.o):''}</span></div></div><div class="mpa"><button class="btn" data-mk="sh" data-pid="${esc(p.id)}" data-m="${esc(s.id)}">📤 مشاركة بالصورة</button><button class="btn o" data-mk="tx" data-pid="${esc(p.id)}" data-m="${esc(s.id)}">📋 نسخ النص</button>${p.img?`<button class="btn o" data-mk="im" data-pid="${esc(p.id)}" data-m="${esc(s.id)}">⬇ تنزيل الصورة</button>`:''}<button class="btn o" data-mk="cp" data-u="${esc(lk+'#/p/'+p.id)}">🔗 الرابط</button></div></div>`).join('')||'<p class="m" style="margin:0">لا توجد منتجات ظاهرة.</p>'}</div></details>`}
 return`<div class="mkr" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(s.name||'متجر')}</b><span class="pts">${s.pct}% عمولة</span></div>${body}</div>`}).join(''):'<p class="m" style="margin:0">لا توجد متاجر مفتوحة للتسويق حالياً.</p>';
 const ol=mo.slice(0,15).map(x=>`<div class="mkr"><div style="flex:1;min-width:0"><b>${esc(nm(x.mid))}</b> <span class="m">· ${ST[x.status]||''}${x.void?' · ملغاة':''}</span><br><span class="m">طلب ${nf(x.total)} ${CU(x.cc)} · عمولتك ${nf(cmo(x))} (${x.pct}%) · ${dt(x.createdAt)}</span></div>${x.paid?'<span class="m">✓ مدفوعة</span>':mDone(x)?'<span class="m">مستحقة</span>':''}</div>`).join('');
 return`<div class="box"><h3>🏪 التسويق بالنسبة على متاجر معيّنة</h3><p class="m" style="margin:4px 0 8px">انضم لتسويق متجر وخد رابطك الخاص لمنتجاته. أي طلب يتم من رابطك ويتحوّل لـ«مكتمل» (خلال 60 يوم من دخول المشتري) بتاخد عليه النسبة، والتاجر هو اللي بيدفعها لك مباشرة على بيانات التحويل بتاعتك.</p>${kp}${sl}</div><div class="box"><h3>طلبات من تسويقك</h3>${ol||'<p class="m" style="margin:0">لا توجد طلبات بعد.</p>'}</div>`}
 $('#kb').addEventListener('click',async e=>{const b=e.target.closest('[data-mk]');if(!b)return;
-const pr=b.dataset.pid?P.find(x=>x.id==b.dataset.pid):null,lnk=pr?location.origin+location.pathname+'?mk='+U.uid+'&m='+b.dataset.m+'#/p/'+pr.id:'';
+const pr=b.dataset.pid?P.find(x=>x.id==b.dataset.pid):null,lnk=pr?location.origin+location.pathname+'?'+(MKCODE?'mk='+MKCODE:'mk='+U.uid)+'#/p/'+pr.id:'';
 if(pr&&b.dataset.mk=='tx'){await cpTxt(mkTxt(pr,lnk));return}
 if(pr&&b.dataset.mk=='im'){await dlImg(pr.img,'zaytouna-'+pr.id);return}
 if(pr&&b.dataset.mk=='sh'){await mkShare(pr,lnk);return}
