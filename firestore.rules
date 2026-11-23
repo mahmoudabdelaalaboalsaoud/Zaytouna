@@ -296,7 +296,8 @@ service cloud.firestore {
     match /mkorders/{oid} {
       allow read: if signed() && (resource.data.mid == request.auth.uid || resource.data.mk == request.auth.uid || isAdmin());
       allow create: if signed()
-        && request.resource.data.keys().hasOnly(['mk', 'mid', 'pct', 'total', 'cc', 'buyerId', 'status', 'paid', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['mk', 'mid', 'pct', 'total', 'cc', 'pids', 'buyerId', 'status', 'paid', 'createdAt'])
+        && (!('pids' in request.resource.data) || (request.resource.data.pids is list && request.resource.data.pids.size() <= 20))
         && request.resource.data.buyerId == request.auth.uid && request.resource.data.mk != request.auth.uid
         && request.resource.data.status == 'new' && request.resource.data.paid == false
         && request.resource.data.createdAt == request.time
@@ -310,6 +311,22 @@ service cloud.firestore {
       allow update: if isAdmin() || (signed() && resource.data.mid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'paid'])
         && request.resource.data.status in ['new', 'accepted', 'done', 'cancelled'] && request.resource.data.paid is bool);
+      allow delete: if isAdmin();
+    }
+
+    // نقرات روابط المسوّقين: عدّاد لكل (مسوّق، منتج) يزيد 1 فقط في كل كتابة. المنتج '_' = رابط المتجر العام
+    match /mkclicks/{id} {
+      allow read: if signed() && (resource.data.mk == request.auth.uid || resource.data.mid == request.auth.uid || isAdmin());
+      allow create: if request.resource.data.keys().hasOnly(['mk', 'pid', 'mid', 'c', 'updatedAt'])
+        && request.resource.data.mk is string && request.resource.data.pid is string
+        && id == request.resource.data.mk + '_' + request.resource.data.pid
+        && request.resource.data.c == 1 && request.resource.data.updatedAt == request.time
+        && exists(/databases/$(db)/documents/marketers/$(request.resource.data.mk))
+        && ((request.resource.data.pid == '_' && !('mid' in request.resource.data))
+          || (request.resource.data.pid != '_' && 'mid' in request.resource.data
+              && get(/databases/$(db)/documents/products/$(request.resource.data.pid)).data.merchantId == request.resource.data.mid));
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['c', 'updatedAt'])
+        && request.resource.data.c == resource.data.c + 1 && request.resource.data.updatedAt == request.time;
       allow delete: if isAdmin();
     }
 
