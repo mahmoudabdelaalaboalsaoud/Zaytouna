@@ -365,8 +365,12 @@ const[a,b]=C.l;let d=s.replace(/^\+/,'');if(!/^\d+$/.test(d))return'';
 if(d.startsWith(C.c)&&d.length-C.c.length>=a&&d.length-C.c.length<=b)return'+'+d;
 d=d.replace(/^0/,'');return d.length>=a&&d.length<=b?'+'+C.c+d:''}
 function phAny(raw){let s=cdig(raw);if(s.startsWith('00'))s='+'+s.slice(2);return /^\+[1-9]\d{7,14}$/.test(s)?s:''}
+const TZC={'Africa/Cairo':'EG','Asia/Riyadh':'SA','Asia/Dubai':'AE','Asia/Kuwait':'KW','Asia/Qatar':'QA','Asia/Bahrain':'BH','Asia/Muscat':'OM','Asia/Aden':'YE','Asia/Baghdad':'IQ','Asia/Damascus':'SY','Asia/Beirut':'LB','Asia/Amman':'JO','Asia/Gaza':'PS','Asia/Hebron':'PS','Africa/Tripoli':'LY','Africa/Tunis':'TN','Africa/Algiers':'DZ','Africa/Casablanca':'MA','Africa/El_Aaiun':'MA','Africa/Khartoum':'SD','Africa/Nouakchott':'MR','Africa/Mogadishu':'SO','Africa/Djibouti':'DJ','Indian/Comoro':'KM'};
+const myCC=()=>{try{return TZC[Intl.DateTimeFormat().resolvedOptions().timeZone]||''}catch{return''}};
+let AUTOC=false;
+function autoCtry(){try{if(localStorage.getItem('zcf')!==null)return}catch{return}const c=myCC();if(c&&CCEN.includes(c)&&P.some(p=>(p.cc||'EG')==c))setFc(c,false)}
 function fillCtry(){const o=CCEN.filter(c=>CT[c]).map(c=>`<option value="${c}">${CT[c].n}</option>`).join('');
-['#rcy','#bmy'].forEach(s=>{const e=$(s);if(!e)return;const v=e.value;e.innerHTML=o;e.value=CCEN.includes(v)?v:CCEN[0];e.hidden=CCEN.length<2});
+['#rcy','#bmy'].forEach(s=>{const e=$(s);if(!e)return;const v=e.value;e.innerHTML=o;e.value=CCEN.includes(v)?v:(CCEN.includes(myCC())?myCC():CCEN[0]);e.hidden=CCEN.length<2});
 const f=$('#fc');if(f){let v=f.value;if(!v)try{v=localStorage.zcf||''}catch{}if(!CCEN.includes(v))v='';f.value=v;$('#fcs').value=v?CN(v):'';$('#cqw').hidden=CCEN.length<2}}
 function setFc(cc,go){$('#fc').value=cc||'';$('#fcs').value=cc?CN(cc):'';try{localStorage.zcf=cc||''}catch{}$('#fcl').hidden=true;$('#fcs').blur();if(go!==false)shop()}
 function fcList(q){const nq=nz(q||''),cur=$('#fc').value,it=[['','كل الدول']].concat(CCEN.filter(c=>CT[c]).map(c=>[c,CT[c].n])).filter(([c,n])=>!nq||nz(n).includes(nq));
@@ -408,6 +412,7 @@ if(sel.dataset.sig!==sig){sel.dataset.sig=sig;sel.innerHTML='<option value="">ك
 const PRESS=`<div class="ld" role="status"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><g class="plate"><rect x="57" y="2" width="6" height="18" rx="2" fill="#a8892a"/><rect x="28" y="20" width="64" height="9" rx="4" fill="#a8892a"/></g><circle class="olv" cx="44" cy="54" r="9" fill="#58691f"/><circle class="olv" cx="62" cy="56" r="9" fill="#7d9020"/><circle class="olv" cx="79" cy="54" r="8" fill="#58691f"/><rect x="24" y="64" width="72" height="7" rx="3" fill="#8a6a22"/><path class="drp" d="M60 73c-3 5-3 8 0 10 3-2 3-5 0-10z" fill="#e0b83a"/><rect x="46" y="90" width="28" height="26" rx="7" fill="none" stroke="#e0b83a" stroke-width="2.5"/><rect class="oil" x="49" y="93" width="22" height="20" rx="5" fill="#e0b83a" opacity=".9"/></svg><p>جارٍ عرض المنتجات…</p><span class="m">نعصر لك أجود الزيوت</span></div>`+'<div class="sk"></div>'.repeat(4);
 function shop(){fillMerchants();
 if(PL){$('#cnt').textContent='';$('#grid').innerHTML=PRESS;return}
+if(!AUTOC&&P.length){AUTOC=true;autoCtry()}
 const qs=nz($('#fq').value).split(/\s+/).filter(Boolean),t=$('#ft').value,m=$('#fm').value,o=$('#fo').value,u=$('#fu').value,cy=$('#fc').value;$('#fx').hidden=!($('#fq').value.trim()||u||t!='all'||m||cy||o!='new');{const k=[u,t!='all',m,o!='new'].filter(Boolean).length;$('#fb').textContent=k||''}
 const L=P.map((p,i)=>({p,i})).filter(({p})=>(t=='all'||(t=='w')==!!p.w)&&(!u||p.t.includes(u))&&(!m||p.mid==m)&&(!cy||(p.cc||'EG')==cy)&&(!qs.length||hm(p,qs)));
 const key={new:x=>-x.p.ts,pa:x=>x.p.p,pd:x=>-x.p.p,la:x=>pl(x.p),rt:x=>-ravg(x.p.id)}[o];L.sort((a,b)=>key(a)-key(b));
@@ -1068,11 +1073,10 @@ if(d.maintenance&&!await yes('وضع الصيانة سيغلق الموقع عل
 try{await setDoc(doc(db,'settings','site'),d);CFG={...CFG,...d};applySettings();er.textContent='';toast('تم حفظ الإعدادات')}catch{er.textContent='تعذر الحفظ، تأكد أنك المالك'}};
 
 async function init(u){const my=++seq;U=u;OWN=false;let m=null,ad=false,prof=null;
-if(u){const em=(u.email||'').toLowerCase();OWN=!!u.emailVerified&&em==OWNER;
-try{ad=OWN||!!(await u.getIdTokenResult()).claims.admin}catch{}
-if(!ad&&u.emailVerified)try{ad=(await getDoc(doc(db,'admins',em))).exists()}catch{}
-try{const s=await getDoc(doc(db,'merchants',u.uid));m=s.exists()?s.data():null}catch{}
-try{const s=await getDoc(doc(db,'users',u.uid));prof=s.exists()?s.data():null}catch{}}
+if(u){$('#au').textContent=(u.displayName||'حسابي').split(' ')[0];$('#au').classList.remove('call');tipLogin(false);
+const em=(u.email||'').toLowerCase();OWN=!!u.emailVerified&&em==OWNER;
+const[c1,a1,ms,ps]=await Promise.all([OWN?true:u.getIdTokenResult().then(r=>!!r.claims.admin).catch(()=>false),(OWN||!u.emailVerified)?false:getDoc(doc(db,'admins',em)).then(s=>s.exists()).catch(()=>false),getDoc(doc(db,'merchants',u.uid)).catch(()=>null),getDoc(doc(db,'users',u.uid)).catch(()=>null)]);
+ad=OWN||c1||a1;m=ms&&ms.exists()?ms.data():null;prof=ps&&ps.exists()?ps.data():null}
 if(my!==seq)return;M=m;PPH=(prof&&prof.phone)||(m&&m.phone)||'';ISADM=ad;BLK=!!(prof&&prof.status=='blocked');RL=u?[OWN?'المالك':ad?'مدير':'',m?'تاجر':'','مشتري'].filter(Boolean):[];
 if(!u){AM=[];['#mg','#pb','#ob','#bo','#al','#bg'].forEach(q=>$(q).innerHTML='');['#nbm','#nba','#tcp','#tcc','#tnb','#tnm'].forEach(q=>setNb(q,0));document.title='زيتونة — سوق زيت الزيتون'}
 if(u&&!prof&&!REG){if(m){try{await setDoc(doc(db,'users',u.uid),{name:m.name,email:(u.email||'').toLowerCase(),role:'merchant',phone:m.phone||'',city:m.city||'',status:'active',createdAt:serverTimestamp()})}catch{}}else openRole(u)}
@@ -1104,8 +1108,7 @@ $('#ox').onclick=()=>$('#od').close();
 $('#ag').onclick=async()=>{const r=$('#ar').value,n=$('#an').value.trim(),ph=$('#aph').value.trim(),c=$('#ac').value.trim(),mer=sign&&r=='m';
 if(mer&&(!n||!ph||!c))return toast('أكمل بيانات المتجر أولاً');
 busy(1);REG=sign;try{const k=await signInWithPopup(auth,new GoogleAuthProvider());
-if(sign){const ps=await getDoc(doc(db,'users',k.user.uid));if(!ps.exists())await mkProfile(k.user,r,n||k.user.displayName||'عضو',ph,c)}
-dlg.close();await init(auth.currentUser);toast('أهلاً '+((auth.currentUser&&auth.currentUser.displayName)||''))}catch(x){toast(ER[x.code]||'تعذر الدخول بحساب Google ('+(x.code||'')+')')}finally{REG=false;busy(0)}};
+dlg.close();toast('أهلاً '+(k.user.displayName||''));if(sign){const ps=await getDoc(doc(db,'users',k.user.uid));if(!ps.exists())await mkProfile(k.user,r,n||k.user.displayName||'عضو',ph,c);await init(auth.currentUser)}}catch(x){toast(ER[x.code]||'تعذر الدخول بحساب Google ('+(x.code||'')+')')}finally{REG=false;busy(0)}};
 $('#af').onsubmit=async e=>{e.preventDefault();busy(1);REG=sign;const em=$('#ae').value.trim(),pw=$('#ap').value;
 try{if(!sign)await signInWithEmailAndPassword(auth,em,pw);
 else{const r=$('#ar').value,n=$('#an').value.trim(),ph=$('#aph').value.trim(),c=$('#ac').value.trim();
