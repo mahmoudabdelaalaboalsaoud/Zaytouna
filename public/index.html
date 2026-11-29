@@ -354,6 +354,12 @@ footer{text-align:center;padding:20px;color:var(--mut);font-size:13px}
 <dialog id="md"><div class="fm"><p id="mm" style="white-space:pre-line;margin:0"></p><input id="mi" hidden><span id="me" class="m" style="color:var(--bad)"></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mok">تأكيد</button><button class="btn o" id="mcn">إلغاء</button></div></div></dialog>
 <dialog id="od"><div class="fm"><h3>تم تسجيل طلبك ✅</h3><p class="m">ابعت تفاصيل الطلب للتاجر على واتساب عشان يأكده معاك.</p><div id="ol" class="fm"></div><button class="btn o" id="ox">تمام</button></div></dialog>
 <script>
+
+let RSY=0;
+const zSave=()=>{try{localStorage.zlast=JSON.stringify({h:location.hash,y:Math.round(scrollY),t:Date.now()})}catch{}};
+function zRestore(){try{const z=JSON.parse(localStorage.zlast||'null');if(!z||Date.now()-z.t>20*60*1000||/[?&]mk=/.test(location.search))return;if(!location.hash&&/^#\/(m|p|v|l)\//.test(z.h||''))history.replaceState(null,'',location.pathname+location.search+z.h);if((z.h||'')===location.hash)RSY=+z.y||0}catch{}}
+function restoreY(){if(!RSY)return;const y=RSY;let n=0;const t=setInterval(()=>{n++;if(document.body.scrollHeight>y+200||n>8){scrollTo(0,y);if(Math.abs(scrollY-y)<40||n>8){clearInterval(t);RSY=0}}},350)}
+zRestore();addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')zSave()});addEventListener('pagehide',zSave);addEventListener('touchstart',()=>{RSY=0},{once:true,passive:true});setTimeout(restoreY,400);
 let P=[],RV={},PL=true,FEAT=new Set(),VID={on:true,allow:new Set(),block:new Set(),off:new Set()};
 const CT={EG:{n:'مصر',c:'20',u:'ج'},SA:{n:'السعودية',c:'966',u:'ر.س',l:[9,9]},AE:{n:'الإمارات',c:'971',u:'د.إ',l:[9,9]},KW:{n:'الكويت',c:'965',u:'د.ك',l:[8,8]},QA:{n:'قطر',c:'974',u:'ر.ق',l:[8,8]},BH:{n:'البحرين',c:'973',u:'د.ب',l:[8,8]},OM:{n:'عُمان',c:'968',u:'ر.ع',l:[8,8]},YE:{n:'اليمن',c:'967',u:'ر.ي',l:[9,9]},IQ:{n:'العراق',c:'964',u:'د.ع',l:[10,10]},SY:{n:'سوريا',c:'963',u:'ل.س',l:[9,9]},LB:{n:'لبنان',c:'961',u:'ل.ل',l:[7,8]},JO:{n:'الأردن',c:'962',u:'د.أ',l:[9,9]},PS:{n:'فلسطين',c:'970',u:'₪',l:[9,9]},LY:{n:'ليبيا',c:'218',u:'د.ل',l:[9,9]},TN:{n:'تونس',c:'216',u:'د.ت',l:[8,8]},DZ:{n:'الجزائر',c:'213',u:'د.ج',l:[9,9]},MA:{n:'المغرب',c:'212',u:'د.م',l:[9,9]},SD:{n:'السودان',c:'249',u:'ج.س',l:[9,9]},MR:{n:'موريتانيا',c:'222',u:'أ.م',l:[8,8]},SO:{n:'الصومال',c:'252',u:'ش.ص',l:[7,9]},DJ:{n:'جيبوتي',c:'253',u:'ف.ج',l:[8,8]},KM:{n:'جزر القمر',c:'269',u:'ف.ق',l:[7,7]}};
 let CCEN=['EG','SA','AE','KW','QA','BH','OM','YE','IQ','SY','LB','JO','PS','LY','TN','DZ','MA','SD','MR','SO','DJ','KM'];
@@ -434,7 +440,7 @@ try{const c=JSON.parse(localStorage.zpc||'null');if(c&&Date.now()-c.t<864e5&&Arr
 function restoreCart(){try{const ids=JSON.parse(localStorage.zcart||'[]');if(ids.length&&!cart.length&&P.length){cart=ids.map(id=>P.find(p=>p.id==id)).filter(Boolean);cartUI()}}catch{}}
 restoreCart();
 (()=>{const sp=$('#sp');if(!sp)return;
-try{if(sessionStorage.zsp&&!/[?&]splash/.test(location.search)){sp.remove();return}sessionStorage.zsp=1}catch{}
+try{let rc=false;try{const z=JSON.parse(localStorage.zlast||'null');rc=!!z&&Date.now()-z.t<20*60*1000}catch{}if((sessionStorage.zsp||rc)&&!/[?&]splash/.test(location.search)){sp.remove();return}sessionStorage.zsp=1}catch{}
 const t0=performance.now(),hide=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),700)},
 chk=()=>{if(!PL)setTimeout(hide,Math.max(0,1800-(performance.now()-t0)));else setTimeout(chk,150)};chk();setTimeout(()=>{if(sp.isConnected)hide()},7000)})();
 shop();
@@ -580,7 +586,7 @@ try{await updateDoc(doc(db,'merchants',U.uid),d);Object.assign(M,d);await syncSt
 catch{er.textContent='تعذر الحفظ، حاول مرة أخرى'}finally{bt.disabled=false}};
 
 const IC={cp:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',wa:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4.2M8.6 13.4l6.8 4.2"/></svg>'};
-const shr=(q,t)=>`<div style="margin-top:6px"><button type="button" class="lkt" data-tg aria-expanded="false">${q[0]=='m'?'رابط المتجر':'رابط المنتج'} <span class="ar">▾</span></button><div class="lkp"><button class="btn o" data-sh="${q}">${IC.cp} نسخ الرابط</button><a class="btn o" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(t+' '+LK(q))}" target="_blank" rel="noopener">${IC.wa} مشاركة على واتساب</a></div></div>`;
+const shr=(q,t)=>{const u=LK(q),e=encodeURIComponent,tg=encodeURIComponent(t);return`<div style="margin-top:6px"><button type="button" class="lkt" data-tg aria-expanded="false">${q[0]=='m'?'رابط المتجر':'رابط المنتج'} <span class="ar">▾</span></button><div class="lkp">${navigator.share?`<button class="btn" data-shn="${q}" data-t="${esc(t)}">📤 مشاركة… (فيسبوك وجروباته وغيره)</button>`:''}<a class="btn o" style="text-decoration:none" href="https://www.facebook.com/sharer/sharer.php?u=${e(u)}&quote=${tg}" target="_blank" rel="noopener">فيسبوك: صفحة أو جروب أو بروفايل</a><a class="btn o" style="text-decoration:none" href="https://wa.me/?text=${e(t+' '+u)}" target="_blank" rel="noopener">${IC.wa} واتساب</a><a class="btn o" style="text-decoration:none" href="https://t.me/share/url?url=${e(u)}&text=${tg}" target="_blank" rel="noopener">تيليجرام</a><a class="btn o" style="text-decoration:none" href="https://twitter.com/intent/tweet?text=${tg}&url=${e(u)}" target="_blank" rel="noopener">إكس (تويتر)</a><button class="btn o" data-shc="${q}" data-t="${esc(t)}">📋 نسخ نص المنشور بالرابط</button><button class="btn o" data-sh="${q}">${IC.cp} نسخ الرابط فقط</button></div></div>`};
 function page(h){['s','m','a','o','k'].forEach(v=>$('#v'+v).hidden=true);$$('nav button').forEach(x=>x.setAttribute('aria-pressed','false'));$('#vx').hidden=false;$('#vx').innerHTML='<button class="btn o" data-back>→ رجوع للمتجر</button>'+h;scrollTo(0,0)}
 async function showStore(mid){page('<p class="m">جارٍ التحميل…</p>');
 let st={};try{const s=await getDoc(doc(db,'stores',mid));if(s.exists())st=s.data()}catch{}
@@ -645,7 +651,7 @@ const h=location.hash,m=h.match(/^#\/(m|p)\/([\w-]+)$/),v=h.match(/^#\/v\/(m|a|o
 if(m)return m[1]=='m'?showStore(m[2]):showProduct(m[2]);
 if(v){const b=$('[data-v='+v[1]+']');if(b&&!b.hidden)return go(v[1],false)}
 go('s',false)}
-$('#vx').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-back'))go('s');else if(b.hasAttribute('data-tg')){const o=b.nextElementSibling.classList.toggle('open');b.setAttribute('aria-expanded',o)}else if(b.dataset.sh)cp(LK(b.dataset.sh))};
+$('#vx').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-back'))go('s');else if(b.hasAttribute('data-tg')){const o=b.nextElementSibling.classList.toggle('open');b.setAttribute('aria-expanded',o)}else if(b.dataset.sh)cp(LK(b.dataset.sh));else if(b.dataset.shn){const u=LK(b.dataset.shn),t=b.dataset.t||'زيتونة';try{await navigator.share({title:t,text:t,url:u})}catch(x){if(!x||x.name!='AbortError')cpTxt(t+'\n'+u)}}else if(b.dataset.shc)cpTxt((b.dataset.t||'زيتونة')+'\n'+LK(b.dataset.shc))};
 
 function mbox(o){return new Promise(res=>{const d=$('#md'),i=$('#mi'),ok=$('#mok');
 $('#mm').textContent=o.msg;$('#me').textContent='';i.hidden=!o.input;i.value=o.value||'';i.placeholder=o.ph||'';i.type=o.type||'text';
