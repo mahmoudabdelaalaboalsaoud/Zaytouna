@@ -1102,14 +1102,15 @@ if(d.waNumber){const w=phNorm(d.waNumber,'EG')||phAny(d.waNumber);if(!w){er.text
 if(d.maintenance&&!await yes('وضع الصيانة سيغلق الموقع على الزوار. متأكد؟',{ok:'تفعيل',danger:1}))return;
 try{await setDoc(doc(db,'settings','site'),d);CFG={...CFG,...d};applySettings();er.textContent='';toast('تم حفظ الإعدادات')}catch{er.textContent='تعذر الحفظ، تأكد أنك المالك'}};
 
-async function init(u){const my=++seq;U=u;OWN=false;let m=null,ad=false,prof=null;
+let LF=false;
+async function init(u){const my=++seq;U=u;OWN=false;let m=null,ad=false,prof=null,F=false;
 if(u){$('#au').textContent=(u.displayName||'حسابي').split(' ')[0];$('#au').classList.remove('call');tipLogin(false);
 const em=(u.email||'').toLowerCase();OWN=!!u.emailVerified&&em==OWNER;
-const[c1,a1,ms,ps]=await Promise.all([OWN?true:u.getIdTokenResult().then(r=>!!r.claims.admin).catch(()=>false),(OWN||!u.emailVerified)?false:getDoc(doc(db,'admins',em)).then(s=>s.exists()).catch(()=>false),getDoc(doc(db,'merchants',u.uid)).catch(()=>null),getDoc(doc(db,'users',u.uid)).catch(()=>null)]);
+const[c1,a1,ms,ps]=await Promise.all([OWN?true:u.getIdTokenResult().then(r=>!!r.claims.admin).catch(()=>false),(OWN||!u.emailVerified)?false:getDoc(doc(db,'admins',em)).then(s=>s.exists()).catch(()=>false),getDoc(doc(db,'merchants',u.uid)).catch(()=>{F=true;return null}),getDoc(doc(db,'users',u.uid)).catch(()=>{F=true;return null})]);LF=F;
 ad=OWN||c1||a1;m=ms&&ms.exists()?ms.data():null;prof=ps&&ps.exists()?ps.data():null}
 if(my!==seq)return;M=m;PPH=(prof&&prof.phone)||(m&&m.phone)||'';ISADM=ad;BLK=!!(prof&&prof.status=='blocked');RL=u?[OWN?'المالك':ad?'مدير':'',m?'تاجر':'','مشتري'].filter(Boolean):[];
 if(!u){AM=[];['#mg','#pb','#ob','#bo','#al','#bg'].forEach(q=>$(q).innerHTML='');['#nbm','#nba','#tcp','#tcc','#tnb','#tnm'].forEach(q=>setNb(q,0));document.title='زيتونة — سوق زيت الزيتون'}
-if(u&&!prof&&!REG){if(m){try{await setDoc(doc(db,'users',u.uid),{name:m.name,email:(u.email||'').toLowerCase(),role:'merchant',phone:m.phone||'',city:m.city||'',status:'active',createdAt:serverTimestamp()})}catch{}}else openRole(u)}
+if(u&&!prof&&!REG&&!F){if(m){try{await setDoc(doc(db,'users',u.uid),{name:m.name,email:(u.email||'').toLowerCase(),role:'merchant',phone:m.phone||'',city:m.city||'',status:'active',createdAt:serverTimestamp()})}catch{}}else openRole(u)}
 else if(u&&prof&&sessionStorage.zl!==u.uid){sessionStorage.zl=u.uid;updateDoc(doc(db,'users',u.uid),{lastLogin:serverTimestamp()}).catch(()=>{})}
 if(BLK)toast('حسابك محظور من الطلب والتعليق، تواصل مع الإدارة');
 {let z=null;try{z=JSON.parse(localStorage.zref||'null')}catch{}$('#rbn').hidden=!(z&&Date.now()-z.t<30*864e5&&!u)}
@@ -1119,6 +1120,7 @@ route();
 if(ad){watchReqs();watchNew()}else{if(UNREQ){UNREQ();UNREQ=null}if(UNUS){UNUS();UNUS=null;NUS=[];NB=0}}
 if(m)loadM();if(ad)loadA();if(u)loadO();if(!$('#vk').hidden)loadK();applySettings()}
 onAuthStateChanged(auth,init);
+addEventListener('online',()=>{if(LF&&auth.currentUser)init(auth.currentUser)});
 
 function setEm(o){$('#ebx').hidden=!o;$('#aemt').setAttribute('aria-expanded',o);$('#aemt').textContent=(sign?'أو أنشئ الحساب بالبريد الإلكتروني':'أو سجّل الدخول بالبريد الإلكتروني')+(o?' ▴':' ▾')}
 let TPT=0;
