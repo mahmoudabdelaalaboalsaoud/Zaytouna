@@ -1,32 +1,19 @@
 {
   "name": "زيتونة — سوق زيت الزيتون",
   "short_name": "زيتونة",
-  "description": "سوق زيت الزيتون: منتجات من كل التجار في مكان واحد",
-  "lang": "ar",
-  "dir": "rtl",
+  "description": "منصة زيتونة: زيت الزيتون الأصلي في مكان واحد",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#141a0a",
-  "theme_color": "#4a5a1e",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#0c1006",
+  "theme_color": "#141a0a",
   "icons": [
-    {
-      "src": "/icons/icon-192.png?v=2",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-512.png?v=2",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/icon-maskable-512.png?v=2",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    {"src": "/icons/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-maskable-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }
